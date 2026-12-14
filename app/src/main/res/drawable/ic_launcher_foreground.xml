@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle elevation cast shadow behind the barbell plates -->
+    <group
+        android:translateX="1.2"
+        android:translateY="2.2">
+        <path
+            android:fillColor="#44000000"
+            android:pathData="M 28.78,48.20 Q 29.49,45.70 32.09,45.70 L 42.89,45.70 Q 45.49,45.70 44.78,48.20 L 42.82,55.00 Q 42.11,57.50 39.51,57.50 L 28.71,57.50 Q 26.11,57.50 26.82,55.00 Z" />
+        <path
+            android:fillColor="#59000000"
+            android:pathData="M 45.94,35.38 Q 46.77,32.50 49.77,32.50 L 56.17,32.50 Q 59.17,32.50 58.34,35.38 L 47.66,72.62 Q 46.83,75.50 43.83,75.50 L 37.43,75.50 Q 34.43,75.50 35.26,72.62 Z" />
+        <path
+            android:fillColor="#52000000"
+            android:pathData="M 60.62,39.70 Q 61.33,37.20 63.93,37.20 L 68.53,37.20 Q 71.13,37.20 70.42,39.70 L 61.98,69.10 Q 61.27,71.60 58.67,71.60 L 54.07,71.60 Q 51.47,71.60 52.18,69.10 Z" />
+        <path
+            android:fillColor="#48000000"
+            android:pathData="M 72.23,46.43 Q 72.75,44.60 74.65,44.60 L 77.05,44.60 Q 78.95,44.60 78.43,46.43 L 73.17,64.77 Q 72.65,66.60 70.75,66.60 L 68.35,66.60 Q 66.45,66.60 66.97,64.77 Z" />
+    </group>
+
+    <!-- Left barbell shaft (tonal cool graphite gradient) -->
+    <path android:pathData="M 28.78,48.20 Q 29.49,45.70 32.09,45.70 L 42.89,45.70 Q 45.49,45.70 44.78,48.20 L 42.82,55.00 Q 42.11,57.50 39.51,57.50 L 28.71,57.50 Q 26.11,57.50 26.82,55.00 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="44"
+                android:endY="58"
+                android:startX="28"
+                android:startY="45"
+                android:type="linear">
+                <item
+                    android:color="#FF969BA3"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF787D85"
+                    android:offset="0.6" />
+                <item
+                    android:color="#FF5F646C"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Plate 1 (primary tallest slanted weight plate) -->
+    <path android:pathData="M 45.94,35.38 Q 46.77,32.50 49.77,32.50 L 56.17,32.50 Q 59.17,32.50 58.34,35.38 L 47.66,72.62 Q 46.83,75.50 43.83,75.50 L 37.43,75.50 Q 34.43,75.50 35.26,72.62 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="42"
+                android:endY="76"
+                android:startX="53"
+                android:startY="32"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFF3F5F8"
+                    android:offset="0.7" />
+                <item
+                    android:color="#FFE1E5EB"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Plate 2 (medium slanted weight plate) -->
+    <path android:pathData="M 60.62,39.70 Q 61.33,37.20 63.93,37.20 L 68.53,37.20 Q 71.13,37.20 70.42,39.70 L 61.98,69.10 Q 61.27,71.60 58.67,71.60 L 54.07,71.60 Q 51.47,71.60 52.18,69.10 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="57"
+                android:endY="72"
+                android:startX="66"
+                android:startY="37"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFF0F2F6"
+                    android:offset="0.72" />
+                <item
+                    android:color="#FFDCE0E8"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Plate 3 (outer compact slanted weight plate) -->
+    <path android:pathData="M 72.23,46.43 Q 72.75,44.60 74.65,44.60 L 77.05,44.60 Q 78.95,44.60 78.43,46.43 L 73.17,64.77 Q 72.65,66.60 70.75,66.60 L 68.35,66.60 Q 66.45,66.60 66.97,64.77 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="70"
+                android:endY="67"
+                android:startX="76"
+                android:startY="44"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FFEDEFF4"
+                    android:offset="0.75" />
+                <item
+                    android:color="#FFD8DCE4"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

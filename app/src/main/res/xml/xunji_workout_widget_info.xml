@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wearwidget-provider
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    label="@string/widget_workout_label"
+    description="@string/widget_workout_description"
+    preferredType="LARGE">
+    <container
+        type="SMALL"
+        previewImage="@drawable/xunji_workout_widget_preview_small" />
+    <container
+        type="LARGE"
+        previewImage="@drawable/xunji_workout_widget_preview_large" />
+</wearwidget-provider>

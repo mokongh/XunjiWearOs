@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">训记</string>
+    <string name="notification_channel_workout_name">训练进行中</string>
+    <string name="notification_channel_workout_desc">保持训练计时、组间倒计时与心率监测在后台运行</string>
+    <string name="ongoing_workout_title">训记训练中</string>
+    <string name="widget_workout_label">快速开始训练</string>
+    <string name="widget_workout_description">在表盘左右滑动时快速选择训练模板开始训练</string>
+</resources>
