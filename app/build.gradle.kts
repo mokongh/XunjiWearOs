@@ -116,15 +116,11 @@ dependencies {
     implementation(libs.androidx.wear.ongoing)
     implementation(libs.androidx.wear.input)
 
-    // Wear OS Widgets (Glance Wear + Remote Compose)
-    implementation(libs.androidx.glance.wear)
-    implementation(libs.androidx.glance.wear.core)
-    implementation(libs.androidx.glance.wear.tooling.preview)
-    implementation(libs.androidx.compose.remote.creation.compose)
-    implementation(libs.androidx.compose.remote.creation)
-    implementation(libs.androidx.compose.remote.core)
-    implementation(libs.androidx.compose.remote.tooling.preview)
-    implementation(libs.androidx.wear.compose.remote.material3)
+    // Wear OS Tiles (ProtoLayout Material 3 Expressive)
+    implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.wear.protolayout)
+    implementation(libs.androidx.wear.protolayout.material3)
+    implementation(libs.androidx.wear.protolayout.expression)
 
     // Lifecycle
     implementation(libs.androidx.lifecycle.runtime.ktx)

@@ -21,7 +21,7 @@ import com.xunji.wear.data.model.WorkoutPlan
 import com.xunji.wear.data.model.WorkoutSession
 import com.xunji.wear.data.remote.XunjiApiService
 import com.xunji.wear.data.remote.XunjiPayloadMapper
-import com.xunji.wear.widget.XunjiWorkoutWidget
+import com.xunji.wear.tile.XunjiWorkoutTileService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -189,7 +189,7 @@ class XunjiRepository(
         }
 
         if (todayUpdated || templatesUpdated) {
-            XunjiWorkoutWidget.triggerUpdateAllSafely(context)
+            XunjiWorkoutTileService.requestUpdateSafely(context)
         }
 
         RefreshOutcome(

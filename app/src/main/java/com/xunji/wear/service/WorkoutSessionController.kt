@@ -12,7 +12,7 @@ import com.xunji.wear.data.model.WorkoutSession
 import com.xunji.wear.data.model.WorkoutSetItem
 import com.xunji.wear.data.repository.PreparedWorkoutSession
 import com.xunji.wear.data.repository.XunjiRepository
-import com.xunji.wear.widget.XunjiWorkoutWidget
+import com.xunji.wear.tile.XunjiWorkoutTileService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -219,7 +219,7 @@ class WorkoutSessionController(
             )
             startHealthTracking()
             startTicker()
-            scope.launch { XunjiWorkoutWidget.triggerUpdateAllSafely(context) }
+            XunjiWorkoutTileService.requestUpdateSafely(context)
         }
     )
 
@@ -398,7 +398,7 @@ class WorkoutSessionController(
         WorkoutForegroundService.stop(context)
         _state.value = ActiveWorkoutState()
         workoutStart.clear()
-        scope.launch { XunjiWorkoutWidget.triggerUpdateAllSafely(context) }
+        XunjiWorkoutTileService.requestUpdateSafely(context)
         session.sessionId
     }
 

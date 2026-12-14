@@ -52,19 +52,15 @@
             android:foregroundServiceType="health" />
 
         <service
-            android:name=".widget.XunjiWorkoutWidgetService"
+            android:name=".tile.XunjiWorkoutTileService"
             android:description="@string/widget_workout_description"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="@string/widget_workout_label"
             android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER">
             <intent-filter>
-                <action android:name="androidx.glance.wear.action.BIND_WIDGET_PROVIDER" />
                 <action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER" />
             </intent-filter>
-            <meta-data
-                android:name="androidx.glance.wear.widget.provider"
-                android:resource="@xml/xunji_workout_widget_info" />
             <meta-data
                 android:name="androidx.wear.tiles.PREVIEW"
                 android:resource="@drawable/xunji_workout_widget_preview_large" />
