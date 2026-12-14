@@ -490,10 +490,10 @@ internal fun ActiveSetView(
             val isEmptyPlan = structure.hasReachedEnd && structure.totalSets == 0
             val dashboard = !isEmptyPlan && (!structure.hasReachedEnd || structure.allSetsCompleted) && movement != null && set != null
             val fontScale = LocalDensity.current.fontScale
-            val headerHeight = (16.dp * fontScale + if (fontScale > 1.0f) 0.dp else 18.dp)
-                .coerceAtLeast(if (compact) 24.dp else 28.dp)
-            val dashboardTop = (maxHeight * 0.5f - headerHeight - 28.dp)
-                .coerceAtLeast(maxHeight * 0.13f)
+            val headerHeight = (20.dp * fontScale + if (fontScale > 1.0f) 4.dp else 18.dp)
+                .coerceAtLeast(if (compact) 34.dp else 38.dp)
+            val dashboardTop = (maxHeight * 0.5f - headerHeight - 36.dp)
+                .coerceAtLeast(maxHeight * 0.12f)
             ActiveSetBody(
                 structure = structure,
                 elapsedSecondsFlow = elapsedSecondsFlow,
@@ -509,12 +509,12 @@ internal fun ActiveSetView(
                 compact = compact,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = if (dashboard) { if (compact) 22.dp else 28.dp } else maxWidth * 0.22f)
+                    .padding(horizontal = if (dashboard) { if (compact) 20.dp else 26.dp } else maxWidth * 0.22f)
                     .padding(top = if (dashboard) dashboardTop else maxHeight * 0.20f,
-                        bottom = maxHeight * if (dashboard) 0.04f else 0.08f)
+                        bottom = maxHeight * if (dashboard) 0.06f else 0.08f)
             )
             if (dashboard) {
-                WorkoutEdgeMetrics(structure, caloriesFlow, minOf(maxWidth, maxHeight))
+                WorkoutEdgeMetrics(structure, minOf(maxWidth, maxHeight))
             }
         }
     }
@@ -523,88 +523,110 @@ internal fun ActiveSetView(
 private data class WorkoutEdgeMetric(
     val startAngle: Float,
     val endAngle: Float,
+    val labelAngle: Float,
     val icon: ImageVector,
-    val value: String
+    val value: String,
+    val progress: Float,
+    val description: String
 )
 
+/**
+ * 左上-右下 180° 中心对称双进度弧：
+ * - 左上（192°..240°，标签 254°）：当前动作已完成组数
+ * - 右下（12°..60°，标签 74°）：本次训练总组数进度（避开 6 点钟分页指示点）
+ */
 @Composable
 private fun WorkoutEdgeMetrics(
     structure: WorkoutStructure,
-    caloriesFlow: Flow<Int?>,
     containerDiameter: androidx.compose.ui.unit.Dp
 ) {
-    val calories by caloriesFlow.collectAsStateWithLifecycle(initialValue = null)
     val movement = structure.currentMovement
-    val set = structure.currentSet
     val edgeFontSize = with(LocalDensity.current) { 11.dp.toSp() }
     val edgeLineHeight = with(LocalDensity.current) { 12.dp.toSp() }
     val color = MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.outlineVariant
-    val radius = containerDiameter / 2 - 10.dp
-    val target = when {
-        set == null -> "--"
-        set.reps.isNotBlank() -> "--/${set.reps}"
-        set.durationSeconds != null -> "${set.durationSeconds}s"
-        else -> "--"
-    }
+    val trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+    val radius = containerDiameter / 2 - 8.dp
+
+    val movementProgress = if (movement != null && movement.totalSets > 0) {
+        (movement.completedSets.toFloat() / movement.totalSets).coerceIn(0f, 1f)
+    } else 0f
+    val totalProgress = if (structure.totalSets > 0) {
+        (structure.completedSets.toFloat() / structure.totalSets).coerceIn(0f, 1f)
+    } else 0f
+
     val metrics = listOf(
-        WorkoutEdgeMetric(206f, 257f, Icons.Rounded.Layers, "${movement?.completedSets ?: 0}/${movement?.totalSets ?: 0}"),
-        WorkoutEdgeMetric(103f, 152f, Icons.Rounded.Repeat, target),
-        WorkoutEdgeMetric(13f, 63f, Icons.Rounded.Checklist, "${structure.completedSets}/${structure.totalSets}"),
-        WorkoutEdgeMetric(297f, 347f, Icons.Rounded.LocalFireDepartment, calories?.toString() ?: "--")
+        WorkoutEdgeMetric(
+            startAngle = 170f,
+            endAngle = 218f,
+            labelAngle = 232f,
+            icon = Icons.Rounded.Layers,
+            value = "${movement?.completedSets ?: 0}/${movement?.totalSets ?: 0}",
+            progress = movementProgress,
+            description = "当前动作 ${movement?.completedSets ?: 0}/${movement?.totalSets ?: 0}组"
+        ),
+        WorkoutEdgeMetric(
+            startAngle = 350f,
+            endAngle = 38f,
+            labelAngle = 52f,
+            icon = Icons.Rounded.Checklist,
+            value = "${structure.completedSets}/${structure.totalSets}",
+            progress = totalProgress,
+            description = "总计 ${structure.completedSets}/${structure.totalSets}组"
+        )
     )
-    metrics.forEachIndexed { index, metric ->
-        val value = metric.value
-        val description = when (index) {
-            0 -> "动作 ${movement?.completedSets ?: 0}/${movement?.totalSets ?: 0}组"
-            1 -> if (set?.reps?.isNotBlank() == true) "目标 ${set.reps}次，实际次数未采集"
-                else "目标时长 $value"
-            2 -> "总计 ${structure.completedSets}/${structure.totalSets}组"
-            else -> "热量 ${calories?.toString() ?: "未获取"}千卡"
-        }
-        val progress = when {
-            index == 0 && movement != null && movement.totalSets > 0 ->
-                movement.completedSets.toFloat() / movement.totalSets
-            index == 2 && structure.totalSets > 0 ->
-                structure.completedSets.toFloat() / structure.totalSets
-            else -> null
-        }
-        val currentProgress = rememberUpdatedState(progress)
-        // 底部两弧从靠近标签的端点起填，与原型方向一致。
-        val reverseArc = metric.startAngle < 180f
+
+    metrics.forEach { metric ->
+        val currentProgress = rememberUpdatedState(metric.progress)
         CircularProgressIndicator(
-            progress = { currentProgress.value ?: 0f },
-            modifier = Modifier.fillMaxSize().padding(7.dp)
-                .graphicsLayer { scaleX = if (reverseArc) -1f else 1f }.clearAndSetSemantics {},
-            startAngle = if (reverseArc) 180f - metric.endAngle else metric.startAngle,
-            endAngle = if (reverseArc) 180f - metric.startAngle else metric.endAngle,
-            strokeWidth = 6.dp,
+            progress = { currentProgress.value },
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(3.dp)
+                .clearAndSetSemantics {},
+            startAngle = metric.startAngle,
+            endAngle = metric.endAngle,
+            strokeWidth = 4.5.dp,
             colors = ProgressIndicatorDefaults.colors(
                 indicatorColor = color,
                 trackColor = trackColor
             )
         )
-        // 标签中心落在进度弧同一半径上，并沿该点切线旋转（上半圆顺时针可读，下半圆逆时针可读）。
         Box(Modifier.fillMaxSize()) {
-            val labelAngle = if (reverseArc) metric.endAngle + 14f else metric.startAngle - 14f
-            val rad = Math.toRadians(labelAngle.toDouble())
+            val rad = Math.toRadians(metric.labelAngle.toDouble())
             val lower = kotlin.math.sin(rad) > 0
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.align(Alignment.Center)
-                    .offset(x = radius * kotlin.math.cos(rad).toFloat(),
-                        y = radius * kotlin.math.sin(rad).toFloat())
-                    .widthIn(max = 40.dp)
-                    .graphicsLayer { rotationZ = if (lower) labelAngle - 90f else labelAngle + 90f }
-                    .clearAndSetSemantics { contentDescription = description }
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .offset(
+                        x = radius * kotlin.math.cos(rad).toFloat(),
+                        y = radius * kotlin.math.sin(rad).toFloat()
+                    )
+                    .widthIn(max = 46.dp)
+                    .graphicsLayer {
+                        rotationZ = if (lower) metric.labelAngle - 90f else metric.labelAngle + 90f
+                    }
+                    .clearAndSetSemantics { contentDescription = metric.description }
             ) {
-                Icon(metric.icon, contentDescription = null, tint = color,
-                    modifier = Modifier.size(10.dp))
-                Text(value, style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = edgeFontSize, lineHeight = edgeLineHeight),
-                    color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false))
+                Icon(
+                    metric.icon,
+                    contentDescription = null,
+                    tint = color,
+                    modifier = Modifier.size(10.dp)
+                )
+                Text(
+                    metric.value,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = edgeFontSize,
+                        lineHeight = edgeLineHeight,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    color = color,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
             }
         }
     }
@@ -650,39 +672,39 @@ private fun ActiveSetBody(
                 textAlign = TextAlign.Center
             )
         } else if ((!structure.hasReachedEnd || structure.allSetsCompleted) && movement != null && set != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
-            val badgeSize = if (compact) 24.dp else 28.dp
-            Row(verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.fillMaxWidth()) {
-                Box(Modifier.size(badgeSize).background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
-                    contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.FitnessCenter, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(movement.name,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 14.sp),
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().height(16.dp * fontScale)
-                            .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
-                            .padding(horizontal = 3.dp))
-                    if (fontScale <= 1.0f) Text(set.formatTarget(),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = with(LocalDensity.current) { 12.dp.toSp() },
-                            lineHeight = with(LocalDensity.current) { 14.dp.toSp() }),
-                        color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().height(16.dp)
-                            .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
-                            .padding(horizontal = 3.dp))
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+            ) {
+                Text(
+                    text = movement.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (fontScale <= 1.3f) {
+                    Text(
+                        text = set.formatTarget(),
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
-            }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
             WorkoutPrimaryRow(structure, elapsedSecondsFlow, primaryActionSize, onCompleteSet, onResume)
         }
 
-        Spacer(modifier = Modifier.height(2.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         if (isEmptyPlan) {
             val label = if (structure.isPaused) "继续训练" else "结束训练"
@@ -700,7 +722,7 @@ private fun ActiveSetBody(
         if (!isEmptyPlan && (!structure.hasReachedEnd || structure.allSetsCompleted)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 WorkoutSkipButton(structure, onSkipMovement)
@@ -806,9 +828,9 @@ private fun WorkoutElapsedTime(elapsedSecondsFlow: Flow<Long>, modifier: Modifie
     val baseStyle = MaterialTheme.typography.numeralExtraSmall.copy(fontFeatureSettings = "tnum")
     BoxWithConstraints(
         modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 42.dp)
             .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
-            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), CircleShape)
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.24f), CircleShape)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
